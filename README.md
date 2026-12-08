@@ -2,8 +2,7 @@
 
 **Different journeys. One destination.**
 
-Converge is an interactive website for finding a meeting point on Kerala’s road network. The opening Kochi demo calculates a meeting for four preset origins and compares two versions of Dijkstra’s algorithm. Replay the search, move the origins, or choose starting points elsewhere in Kerala.
-
+Converge is an interactive platform that identifies optimal meeting points across Kerala’s road network. The initial Kochi demo uses four predefined starting locations to calculate a common meeting point while comparing two implementations of Dijkstra’s algorithm. Users can replay the search process, adjust the starting locations, or select custom origins from anywhere in Kerala.
 ## Run locally
 
 Use Node.js 22.12 or newer, or Node.js 20.19 or newer in the Node 20 series.
