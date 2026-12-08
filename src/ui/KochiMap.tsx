@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import { CircleMarker, MapContainer, Marker, ScaleControl, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import { Crosshair, Layers3, Map as MapIcon, Maximize2, Minimize2, Minus, Plus, Target } from 'lucide-react'
-import { loadAtlas, renderAtlas, type AtlasRegion } from './cartography'
+import { loadAtlas, renderAtlas, trackMapCanvases, type AtlasRegion } from './cartography'
 import { createSearchCanvas } from './searchCanvas'
 import { pointAt, type Coordinate, type Graph, type snap } from '../graph/network'
 import type { SearchResult } from '../graph/search'
@@ -13,6 +13,7 @@ import type { Place } from '../places'
 
 const kochi: L.LatLngExpression = [10.008, 76.309]
 const extent = L.latLngBounds([keralaBounds.south, keralaBounds.west], [keralaBounds.north, keralaBounds.east])
+const overviewZoom = 11
 
 export interface MapProps {
   people: Participant[]
@@ -42,25 +43,23 @@ export interface MapProps {
 
 function AtlasLayer({ dark, region, onFailure }: { dark: boolean; region: AtlasRegion; onFailure: (region: AtlasRegion) => void }) {
   const map = useMap()
+  const [atlas, setAtlas] = useState<{ data: Awaited<ReturnType<typeof loadAtlas>>; region: AtlasRegion }>()
   useEffect(() => {
     let cancelled = false
-    let dispose: (() => void) | undefined
     void loadAtlas(region).then(data => {
-      if (cancelled) return
-      const pane = map.getPane('atlas') ?? map.createPane('atlas')
-      pane.style.zIndex = '190'
-      pane.style.pointerEvents = 'none'
-      const canvas = L.DomUtil.create('canvas', 'map-canvas leaflet-zoom-hide', pane) as HTMLCanvasElement
-      const draw = () => {
-        L.DomUtil.setPosition(canvas, map.containerPointToLayerPoint([0, 0]))
-        renderAtlas(canvas, map, data, dark, region)
-      }
-      draw()
-      map.on('moveend resize', draw)
-      dispose = () => { map.off('moveend resize', draw); canvas.remove() }
+      if (!cancelled) setAtlas({ data, region })
     }).catch(() => { if (!cancelled) onFailure(region) })
-    return () => { cancelled = true; dispose?.() }
-  }, [map, dark, region, onFailure])
+    return () => { cancelled = true }
+  }, [region, onFailure])
+
+  useEffect(() => {
+    if (!atlas) return
+    const pane = map.getPane('atlas') ?? map.createPane('atlas')
+    pane.style.zIndex = '190'
+    pane.style.pointerEvents = 'none'
+    const canvas = L.DomUtil.create('canvas', 'map-canvas leaflet-zoom-animated', pane) as HTMLCanvasElement
+    return trackMapCanvases(map, [canvas], () => renderAtlas(canvas, map, atlas.data, dark, atlas.region))
+  }, [map, dark, atlas])
   return null
 }
 
@@ -144,7 +143,9 @@ function MapInteractions({ people, result, graph, adding, onPlace, focus, fit, o
   const map = useMapEvents({
     moveend() {
       const { lat, lng } = map.getCenter()
-      onRegion(map.getZoom() < 11 || !withinKochi({ lat, lon: lng }) ? 'kerala' : 'kochi')
+      const overview = map.getZoom() < overviewZoom
+      map.getContainer().classList.toggle('map-overview', overview)
+      onRegion(overview || !withinKochi({ lat, lon: lng }) ? 'kerala' : 'kochi')
     },
     click(event) {
       const target = event.originalEvent.target

@@ -1,4 +1,4 @@
-import type { Map as LeafletMap } from 'leaflet'
+import { Browser, DomUtil, type LatLng, type Map as LeafletMap, type ZoomAnimEvent } from 'leaflet'
 import { readGzip } from '../graph/sources'
 
 type Label = [string, number, number, string]
@@ -18,13 +18,51 @@ export function loadAtlas(region: AtlasRegion) {
 
 export function projector(map: LeafletMap) {
   const scale = 256 * 2 ** map.getZoom()
-  const origin = map.getPixelOrigin().subtract(map.containerPointToLayerPoint([0, 0]))
+  const origin = map.getPixelOrigin().add(map.containerPointToLayerPoint([0, 0]))
   const x = (longitude: number) => (longitude / 360 + 0.5) * scale - origin.x
   const y = (latitude: number) => {
     const sine = Math.sin(latitude * Math.PI / 180)
     return (0.5 - Math.log((1 + sine) / (1 - sine)) / (4 * Math.PI)) * scale - origin.y
   }
   return { x, y }
+}
+
+export function trackMapCanvases(map: LeafletMap, canvases: HTMLCanvasElement[], redraw: () => void) {
+  let drawnZoom = map.getZoom()
+  let drawnOrigin = map.getPixelOrigin()
+
+  function reset() {
+    const topLeft = map.containerPointToLayerPoint([0, 0])
+    drawnZoom = map.getZoom()
+    drawnOrigin = map.getPixelOrigin().add(topLeft)
+    for (const canvas of canvases) DomUtil.setPosition(canvas, topLeft)
+    redraw()
+  }
+
+  function transform(center: LatLng, zoom: number) {
+    if (!Browser.any3d) return
+    const scale = map.getZoomScale(zoom, drawnZoom)
+    // Match Leaflet's rounded pixel origin for the destination view.
+    const origin = map.project(center, zoom)
+      .subtract(map.getSize().divideBy(2))
+      .subtract(map.containerPointToLayerPoint([0, 0]))
+      .round()
+    const offset = drawnOrigin.multiplyBy(scale).subtract(origin)
+    for (const canvas of canvases) DomUtil.setTransform(canvas, offset, scale)
+  }
+
+  const zoom = () => transform(map.getCenter(), map.getZoom())
+  const animate = ({ center, zoom }: ZoomAnimEvent) => transform(center, zoom)
+  reset()
+  map.on('moveend resize', reset)
+  map.on('zoom', zoom)
+  map.on('zoomanim', animate)
+  return () => {
+    map.off('moveend resize', reset)
+    map.off('zoom', zoom)
+    map.off('zoomanim', animate)
+    for (const canvas of canvases) canvas.remove()
+  }
 }
 
 const displayed: Label[] = [

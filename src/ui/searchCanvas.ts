@@ -2,12 +2,12 @@ import { DomUtil, type Map as LeafletMap } from 'leaflet'
 import type { PlaybackFrame } from '../hooks/usePlayback'
 import { traceFields as fields, traceStride, type SearchResult } from '../graph/search'
 import type { Participant } from '../model'
-import { canvasContext, projector } from './cartography'
+import { canvasContext, projector, trackMapCanvases } from './cartography'
 
 export function createSearchCanvas(map: LeafletMap, coordinates: Float64Array, people: Participant[], result: SearchResult, dark: boolean) {
   const pane = map.getPanes().overlayPane
-  const settled = DomUtil.create('canvas', 'map-canvas leaflet-zoom-hide', pane) as HTMLCanvasElement
-  const foreground = DomUtil.create('canvas', 'map-canvas leaflet-zoom-hide', pane) as HTMLCanvasElement
+  const settled = DomUtil.create('canvas', 'map-canvas leaflet-zoom-animated', pane) as HTMLCanvasElement
+  const foreground = DomUtil.create('canvas', 'map-canvas leaflet-zoom-animated', pane) as HTMLCanvasElement
   const x = new Float32Array(coordinates.length / 2)
   const y = new Float32Array(x.length)
   const frontiers = people.map(() => new Map<number, number>())
@@ -113,9 +113,6 @@ export function createSearchCanvas(map: LeafletMap, coordinates: Float64Array, p
   }
 
   function reproject() {
-    const start = map.containerPointToLayerPoint([0, 0])
-    DomUtil.setPosition(settled, start)
-    DomUtil.setPosition(foreground, start)
     const setup = canvasContext(settled, map)
     settledContext = setup.context
     frontContext = canvasContext(foreground, map).context
@@ -131,14 +128,8 @@ export function createSearchCanvas(map: LeafletMap, coordinates: Float64Array, p
     draw(lastFrame)
   }
 
-  map.on('moveend resize', reproject)
-  reproject()
   return {
     draw,
-    remove() {
-      map.off('moveend resize', reproject)
-      settled.remove()
-      foreground.remove()
-    },
+    remove: trackMapCanvases(map, [settled, foreground], reproject),
   }
 }

@@ -169,6 +169,13 @@ section[id] { scroll-margin-top: 22px; }
 .meeting-pin > span { width: 15px; height: 15px; border: 2px solid #513413; border-radius: 50%; display: grid; place-items: center; }
 .meeting-pin > span::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #513413; }
 @keyframes converge-ring { from { transform: scale(.9); opacity: 1; } to { transform: scale(2.1); opacity: 0; } }
+.map-overview .leaflet-marker-icon:is(.origin-pin, .meeting-pin-wrap) { pointer-events: none; }
+.map-overview .pin { height: 100%; justify-content: center; }
+.map-overview .pin-core { width: 9px; height: 9px; flex-basis: 9px; border-width: 1px; font-size: 0; pointer-events: auto; }
+.map-overview .pin-label { display: none; }
+.map-overview .meeting-pin-wrap { display: grid; place-items: center; }
+.map-overview .meeting-pin { width: 11px; height: 11px; border-width: 1px; box-shadow: 0 0 0 1px #8b571d; pointer-events: auto; }
+.map-overview .meeting-pin > span { display: none; }
 .tooltip-note { display: block; opacity: .74; padding-top: 3px; }
 .map-instruction, .map-error { position: absolute; z-index: 701; left: 50%; transform: translateX(-50%); top: 13px; display: flex; align-items: center; gap: 7px; width: max-content; max-width: 80%; background: var(--dark); color: #fff; border-radius: 5px; padding: 8px 10px; font-size: 11px; }
 .map-error { top: auto; bottom: 45px; color: #f7cc8c; }
