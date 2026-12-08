@@ -310,7 +310,20 @@ export default function App() {
       </section>
     </main>
 
-    <footer className="site-footer"><div className="site-container"><Brand /><span>Road geometry © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span><a href="#top">Back to top <ArrowRight size={14} /></a></div></footer>
+    <footer className="site-footer">
+      <div className="site-container">
+        <Brand />
+        <div className="footer-details">
+          <span className="footer-credits">
+            Built by <a href="https://rithwik.is-a.dev/">rithwik.is-a.dev</a>
+            <span aria-hidden="true"> · </span>
+            <a href="https://github.com/xp4t">GitHub</a>
+          </span>
+          <span>Road geometry © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span>
+        </div>
+        <a href="#top">Back to top <ArrowRight size={14} /></a>
+      </div>
+    </footer>
 
     <dialog ref={dialog} className="about-dialog" onClose={() => setModal(false)} onCancel={() => setModal(false)}>
       <form method="dialog">

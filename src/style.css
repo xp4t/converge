@@ -295,9 +295,12 @@ section[id] { scroll-margin-top: 22px; }
 .live-lesson p { margin: 9px 0 0; font-size: 10px; line-height: 1.5; color: var(--ui-muted); }
 .site-footer { border-top: 1px solid var(--paper-line); margin-top: 27px; }
 .site-footer > div { min-height: 78px; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
-.site-footer > div > span, .site-footer > div > a:last-child { font-size: 11px; color: var(--muted-ink); }
+.footer-details, .site-footer > div > a:last-child { font-size: 11px; color: var(--muted-ink); }
 .site-footer > div > a:last-child { display: flex; gap: 3px; align-items: center; }
-.site-footer > div > span a { text-decoration: underline; text-underline-offset: 2px; }
+.footer-details { display: grid; gap: 3px; }
+.footer-details a { text-decoration: underline; text-underline-offset: 2px; }
+.footer-credits { font-size: 12px; }
+.footer-credits a { display: inline-flex; align-items: center; min-height: 24px; }
 .about-dialog { position: fixed; inset: 0; margin: auto; width: min(440px, calc(100% - 40px)); height: fit-content; border: 1px solid var(--paper-line); border-radius: 7px; background: var(--paper); padding: 20px; color: var(--ink); }
 .about-dialog::backdrop { background: #13191fac; }
 .dialog-heading { display: flex; align-items: center; justify-content: space-between; }
@@ -390,7 +393,7 @@ section[id] { scroll-margin-top: 22px; }
   .comparison-row .comparison-delta { font-size: 9px; }
   .guide-content { grid-template-columns: 1fr; gap: 12px; }
   .site-footer > div { flex-wrap: wrap; gap: 7px; padding-block: 15px; }
-  .site-footer > div > span { order: 2; flex-basis: 100%; }
+  .footer-details { order: 2; flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; transition-duration: .001ms !important; }
